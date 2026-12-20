@@ -1323,7 +1323,15 @@ $('splash').addEventListener('click',finishSplash);
     MS.out=selOut.value?MS.acc.outputs.get(selOut.value):null;
     setStatus();
   }
+  // Web MIDI is used only in the AppImage (Electron). The plain html version never asks for MIDI.
+  const MIDI_OK=/Electron/i.test(navigator.userAgent);
+  if(!MIDI_OK){
+    const h=[...document.querySelectorAll('h3')].find(e=>e.textContent.trim()==='MIDI SYNC'),gs=document.getElementById('gSync');
+    if(h)h.style.display='none';if(gs)gs.style.display='none';
+    try{LS.set('mc.mode','int');}catch(e){}
+  }
   async function init(){
+    if(!MIDI_OK)return false;
     if(MS.acc)return true;
     if(!navigator.requestMIDIAccess){msg('Web MIDI not supported');return false;}
     try{MS.acc=await navigator.requestMIDIAccess();MS.acc.onstatechange=list;list();return true;}
